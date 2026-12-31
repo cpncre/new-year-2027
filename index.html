@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2027 跨年 · 今夜，我们一起倒数</title>
-  <meta name="description" content="2027 跨年特别页：和 2026 好好告别，把心愿挂进星空。零点整，烟花、星光与祝福自动亮起，还有一枚只属于守夜人的隐藏签。">
+  <meta name="description" content="2027 跨年特别页：和 2026 好好告别，写下一句只属于自己的心愿。零点整，烟花、星光与祝福自动亮起，还有一枚只属于守夜人的隐藏签。">
   <meta name="theme-color" content="#060912">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b17'/%3E%3Cpath d='M32 9c1.5 14.5 8.5 21.5 23 23-14.5 1.5-21.5 8.5-23 23-1.5-14.5-8.5-21.5-23-23 14.5-1.5 21.5-8.5 23-23Z' fill='%23f6c978'/%3E%3C/svg%3E">
@@ -39,7 +39,7 @@
 
     <nav class="nav" aria-label="页面导航">
       <a href="#countdown">倒计时</a>
-      <a href="#wishes">心愿星河</a>
+      <a href="#wishes">写心愿</a>
       <a href="#ritual">零点仪式</a>
     </nav>
 
@@ -195,18 +195,18 @@
       </div>
     </section>
 
-    <!-- 心愿星河：输入一句祝福，挂上心愿墙 -->
+    <!-- 心愿笺：只属于当前用户的一句话，安静留在本机 -->
     <section class="section wishes" id="wishes">
       <div class="section__head">
         <span class="section__index">01</span>
         <div>
-          <p class="section__eyebrow">WISH GALAXY</p>
-          <h2 class="section__title">把心愿，写进今晚的星光里</h2>
+          <p class="section__eyebrow">WISH NOTE</p>
+          <h2 class="section__title">把心愿，轻轻放进星光里</h2>
         </div>
-        <p class="section__desc">每一条心愿都会挂进这片夜空。零点到来时，你最新写下的那一句，会被烟花与星光一起朗读。</p>
+        <p class="section__desc">不用公开，也不会被围观。只属于你的一句话，会安静地留在本机，并在零点被烟花与星光朗读。</p>
       </div>
 
-      <div class="wishes__grid">
+      <div class="wish-note">
         <form class="wish-form" id="wishForm" novalidate>
           <label class="wish-form__label" for="wishInput">
             <span>写给 2027 的一句话</span>
@@ -225,19 +225,39 @@
           </div>
 
           <div class="wish-form__bottom">
-            <span class="wish-form__note">不必署名，星光会记得。</span>
+            <span class="wish-form__note">只保存在这台设备，不会公开展示。</span>
             <button class="btn btn--gold btn--sm" type="submit">
-              <span>挂上心愿</span>
+              <span>封存心愿</span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.45 5.4 3.35 8.3 9.5 9.5-6.15 1.2-9.05 4.1-9.5 9.5C11.55 16.1 8.65 13.2 2.5 12 8.65 10.8 11.55 7.9 12 2.5Z" fill="currentColor"/></svg>
             </button>
           </div>
           <p class="wish-form__msg" id="wishMsg" role="status" aria-live="polite"></p>
         </form>
 
-        <div class="wish-wall" id="wishWall" aria-label="心愿墙">
-          <noscript>
-            <p class="wish-wall__noscript">心愿墙需要启用 JavaScript 才能展示。愿你 2027 平安喜乐，万事胜意。</p>
-          </noscript>
+        <div class="wish-preview" aria-hidden="true">
+          <span class="wish-preview__ring"></span>
+          <span class="wish-preview__star wish-preview__star--a">✦</span>
+          <span class="wish-preview__star wish-preview__star--b">✧</span>
+
+          <div class="wish-preview__card is-empty" id="wishPreviewCard">
+            <div class="wish-preview__top">
+              <span class="wish-preview__no">LETTER TO 2027</span>
+              <span class="wish-preview__status"><i></i><span id="wishStatusText">待落笔</span></span>
+            </div>
+            <div class="wish-preview__body">
+              <span class="wish-preview__quote">“</span>
+              <p class="wish-preview__text" id="wishPreviewText">写下一句话，它会成为零点烟花里的一束光。</p>
+            </div>
+            <div class="wish-preview__foot">
+              <span class="wish-preview__date">2026.12.31 · 跨年夜</span>
+              <span class="wish-preview__seal">愿</span>
+            </div>
+          </div>
+
+          <p class="wish-preview__hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span id="wishPreviewHintText">仅保存在这台设备 · 不会公开展示</span>
+          </p>
         </div>
       </div>
     </section>
@@ -256,8 +276,8 @@
       <ol class="timeline">
         <li>
           <span class="timeline__time">现在 · BEFORE MIDNIGHT</span>
-          <h3>把心愿挂上夜空</h3>
-          <p>写下想对 2027 说的话。它会留在心愿墙上，也会成为零点彩蛋的一部分。</p>
+          <h3>写下一句私人心愿</h3>
+          <p>只保存在你的设备上，不公开、不展示给他人。零点时，它会成为彩蛋的一部分，被星光朗读。</p>
         </li>
         <li>
           <span class="timeline__time">00:00:00 · THE MOMENT</span>

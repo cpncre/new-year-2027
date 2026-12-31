@@ -17,11 +17,12 @@
   const TICK_MS = 250;
   const AUTO_WINDOW_MS = 5 * 60 * 1000; // 零点后 5 分钟内打开页面，仍自动补放彩蛋
 
-  const STORAGE_KEY = 'ny2027.wishes.v1';
+  const STORAGE_KEY = 'ny2027.wishes.v1'; // 沿用旧键，兼容旧版已保存的心愿（只读取最新一条）
   const MAX_WISH_LEN = 42;
-  const MAX_USER_WISHES = 3;
-  const MAX_WALL_CARDS = 8;
   const DEFAULT_WISH = '愿你所念皆如愿，所行皆坦途。';
+  const WISH_PLACEHOLDER = '写下一句话，它会成为零点烟花里的一束光。';
+  const WISH_HINT_IDLE = '仅保存在这台设备 · 不会公开展示';
+  const WISH_HINT_SEALED = '零点时，会在烟花里与你见面';
 
   // 彩蛋时间线（毫秒）：0 起 → 3.2s 心愿 → 6.5s 隐藏签 → 10.4s 开始淡出 → 12.0s 收尾
   const EGG_TIMING = {
@@ -34,14 +35,6 @@
     fireworksDuration: 10000,
   };
   EGG_TIMING.total = EGG_TIMING.fadeStart + EGG_TIMING.fadeMs;
-
-  const SEED_WISHES = [
-    { text: '愿家人平安，灯火常明，团圆不必等太久。', name: '守夜人', initial: '守', date: '12.31' },
-    { text: '去年没走完的路，今年接着走。愿每一步都算数。', name: '晚风', initial: '风', date: '12.31' },
-    { text: '希望 2027 的自己，比今天更勇敢一点。', name: '星野', initial: '星', date: '12.31' },
-    { text: '愿所念之人，岁岁平安；所盼之事，慢慢如愿。', name: '南方来信', initial: '南', date: '12.31' },
-    { text: '少一点内耗，多一点睡眠，钱包和心情都鼓起来。', name: '阿眠', initial: '眠', date: '12.31' },
-  ];
 
   const PHASE_COPY = {
     upcoming: {
@@ -113,7 +106,10 @@
     wishInput: $('#wishInput'),
     wishCount: $('#wishCount'),
     wishMsg: $('#wishMsg'),
-    wishWall: $('#wishWall'),
+    wishPreviewCard: $('#wishPreviewCard'),
+    wishPreviewText: $('#wishPreviewText'),
+    wishStatusText: $('#wishStatusText'),
+    wishPreviewHintText: $('#wishPreviewHintText'),
     egg: $('#egg'),
     eggCanvas: $('#fxCanvas'),
     eggConfetti: $('#eggConfetti'),
@@ -136,7 +132,7 @@
     phase: 'upcoming',
     autoTriggered: false,
     celebrating: null,
-    userWishes: [],
+    wish: null,
     lastYearPercent: null,
     lastElapsedSec: null,
     wishMsgTimer: 0,
@@ -889,7 +885,7 @@
   }
 
   /* ======================================================================
-     4. 心愿星河：提交、校验、本地存储与心愿墙渲染
+     4. 心愿笺：单条私人心愿的校验、实时预览与本地保存
      ====================================================================== */
 
   function toChars(text) {
@@ -905,108 +901,63 @@
     return toChars(String(value || '').replace(/\s+/g, ' ').trim()).slice(0, MAX_WISH_LEN).join('');
   }
 
-  function loadWishes() {
+  // 兼容旧版数组格式：只取最新一条；没有则返回 null
+  function loadWish() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
+      if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed
-        .filter((item) => item && typeof item.text === 'string' && cleanWish(item.text))
-        .map((item, index) => ({
-          id: typeof item.id === 'string' && item.id ? item.id : `saved-${index}-${Date.now()}`,
-          text: cleanWish(item.text),
-          ts: Number(item.ts) || Date.now(),
-        }))
-        .slice(0, MAX_USER_WISHES);
+      const list = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' ? [parsed] : []);
+      const first = list.find((item) => item && typeof item.text === 'string' && cleanWish(item.text));
+      if (!first) return null;
+      return {
+        id: typeof first.id === 'string' && first.id ? first.id : `saved-${Date.now()}`,
+        text: cleanWish(first.text),
+        ts: Number(first.ts) || Date.now(),
+      };
     } catch (error) {
-      return [];
+      return null;
     }
   }
 
-  function saveWishes() {
+  function saveWish() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userWishes));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.wish ? [state.wish] : []));
       return true;
     } catch (error) {
       return false;
     }
   }
 
-  function formatCardDate(ts) {
-    const date = new Date(ts);
-    if (Number.isNaN(date.getTime())) return '12.31';
-    return `${pad2(date.getMonth() + 1)}.${pad2(date.getDate())}`;
-  }
-
   function getFeaturedWish() {
-    return state.userWishes.length ? state.userWishes[0].text : DEFAULT_WISH;
+    return state.wish ? state.wish.text : DEFAULT_WISH;
   }
 
-  function buildWishCard(wish, index, highlightId) {
-    const card = document.createElement('article');
-    card.className = 'wish-card';
-    if (wish.mine) card.classList.add('wish-card--mine');
-    if (highlightId && wish.id === highlightId) card.classList.add('is-new');
+  // 右侧预览随输入实时更新；只有当前文本与本机已封存的心愿完全一致时才算「已封存」
+  function refreshWishPreview(options = {}) {
+    if (!ui.wishInput) return;
 
-    card.innerHTML = [
-      '<div class="wish-card__top">',
-      '<span class="wish-card__no"></span>',
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2c.45 5.3 3.3 8.15 9.4 9.3-6.1 1.15-8.95 4-9.4 9.3-.45-5.3-3.3-8.15-9.4-9.3 6.1-1.15 8.95-4 9.4-9.3Z" fill="currentColor"/></svg>',
-      '</div>',
-      '<p class="wish-card__text"></p>',
-      '<div class="wish-card__foot">',
-      '<span class="wish-card__who"><span class="wish-card__avatar"></span><span class="wish-card__name"></span></span>',
-      '<span class="wish-card__date"></span>',
-      '</div>',
-    ].join('');
+    const value = ui.wishInput.value.trim();
+    const hasText = value.length > 0;
+    const sealed = hasText && !!state.wish && value === state.wish.text;
 
-    $('.wish-card__no', card).textContent = `N° ${pad2(index + 1)}`;
-    $('.wish-card__text', card).textContent = wish.text;
-    $('.wish-card__avatar', card).textContent = wish.initial;
-    $('.wish-card__name', card).textContent = wish.name;
-
-    const dateNode = $('.wish-card__date', card);
-    if (wish.mine) {
-      dateNode.className = 'wish-card__tag';
-      dateNode.textContent = '你的心愿';
-    } else {
-      dateNode.textContent = wish.date;
+    if (ui.wishPreviewText) {
+      ui.wishPreviewText.textContent = hasText ? value : WISH_PLACEHOLDER;
     }
-
-    return card;
-  }
-
-  function renderWishes(highlightId) {
-    if (!ui.wishWall) return;
-
-    const mine = state.userWishes.map((wish) => ({
-      id: wish.id,
-      text: wish.text,
-      mine: true,
-      name: '你',
-      initial: '你',
-      date: formatCardDate(wish.ts),
-    }));
-    const seeds = SEED_WISHES.map((wish, index) => ({
-      id: `seed-${index}`,
-      text: wish.text,
-      mine: false,
-      name: wish.name,
-      initial: wish.initial,
-      date: wish.date,
-    }));
-
-    const cards = mine.concat(seeds).slice(0, MAX_WALL_CARDS);
-    const fragment = document.createDocumentFragment();
-    cards.forEach((wish, index) => fragment.appendChild(buildWishCard(wish, index, highlightId)));
-    ui.wishWall.replaceChildren(fragment);
-
-    if (highlightId) {
-      const fresh = $('.wish-card.is-new', ui.wishWall);
-      if (fresh) {
-        window.setTimeout(() => fresh.classList.remove('is-new'), 3000);
+    if (ui.wishStatusText) {
+      ui.wishStatusText.textContent = sealed ? '已封存 · 零点朗读' : (hasText ? '待封存' : '待落笔');
+    }
+    if (ui.wishPreviewHintText) {
+      ui.wishPreviewHintText.textContent = sealed ? WISH_HINT_SEALED : WISH_HINT_IDLE;
+    }
+    if (ui.wishPreviewCard) {
+      ui.wishPreviewCard.classList.toggle('is-empty', !hasText);
+      if (sealed && options.animateSeal) {
+        // 重新触发印章落下的动画
+        ui.wishPreviewCard.classList.remove('is-sealed');
+        void ui.wishPreviewCard.offsetWidth;
       }
+      ui.wishPreviewCard.classList.toggle('is-sealed', sealed);
     }
   }
 
@@ -1016,6 +967,11 @@
     ui.wishCount.textContent = String(length);
     const wrap = ui.wishCount.parentElement;
     if (wrap) wrap.classList.toggle('is-near', length >= MAX_WISH_LEN - 6);
+  }
+
+  function hideWishMessage() {
+    window.clearTimeout(state.wishMsgTimer);
+    if (ui.wishMsg) ui.wishMsg.classList.remove('is-show');
   }
 
   function showWishMessage(text, type) {
@@ -1035,11 +991,14 @@
   }
 
   function initWishes() {
-    if (!ui.wishForm || !ui.wishInput || !ui.wishWall) return;
+    if (!ui.wishForm || !ui.wishInput) return;
 
-    state.userWishes = loadWishes();
-    renderWishes();
+    state.wish = loadWish();
+    if (state.wish) {
+      ui.wishInput.value = normalizeWishInput(state.wish.text);
+    }
     updateWishCount();
+    refreshWishPreview();
 
     ui.wishInput.addEventListener('input', () => {
       const normalized = normalizeWishInput(ui.wishInput.value);
@@ -1047,11 +1006,13 @@
         ui.wishInput.value = normalized;
       }
       updateWishCount();
+      refreshWishPreview();
+      hideWishMessage();
       ui.wishInput.classList.remove('is-shake');
     });
 
     ui.wishInput.addEventListener('keydown', (event) => {
-      // 回车直接挂上心愿；Shift+Enter 留给输入法/换行场景
+      // 回车直接封存；Shift+Enter 留给输入法/换行场景
       if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
         ui.wishForm.requestSubmit();
@@ -1063,6 +1024,8 @@
         const wish = chip.getAttribute('data-wish') || '';
         ui.wishInput.value = normalizeWishInput(wish);
         updateWishCount();
+        refreshWishPreview();
+        hideWishMessage();
         ui.wishInput.classList.remove('is-shake');
         ui.wishInput.focus({ preventScroll: true });
       });
@@ -1073,7 +1036,7 @@
       const text = cleanWish(ui.wishInput.value);
 
       if (!text) {
-        showWishMessage('先写下一句心愿，再挂上夜空。', 'error');
+        showWishMessage('先写下一句心愿，再把它封存。', 'error');
         ui.wishInput.classList.remove('is-shake');
         void ui.wishInput.offsetWidth;
         ui.wishInput.classList.add('is-shake');
@@ -1082,25 +1045,21 @@
       }
 
       const now = Date.now();
-      const item = {
+      state.wish = {
         id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
         text,
         ts: now,
       };
+      const saved = saveWish();
 
-      state.userWishes.unshift(item);
-      if (state.userWishes.length > MAX_USER_WISHES) {
-        state.userWishes.length = MAX_USER_WISHES;
-      }
-      const saved = saveWishes();
-
-      ui.wishInput.value = '';
+      // 让输入框与预览保持完全一致（清理多余空白后的文本），方便继续修改
+      ui.wishInput.value = text;
       updateWishCount();
-      renderWishes(item.id);
+      refreshWishPreview({ animateSeal: true });
       showWishMessage(
         saved
-          ? '心愿已挂上夜空。零点时，它会被星光朗读。'
-          : '心愿已挂上夜空（本机存储不可用，仅本次访问有效）。',
+          ? '心愿已封存。零点时，它会被星光朗读。'
+          : '心愿已封存（本机存储不可用，仅本次访问有效）。',
         'success'
       );
     });

@@ -1136,19 +1136,20 @@ body[data-phase="afterglow"] .live-dot {
   letter-spacing: 0.02em;
 }
 
-/* ---------- 心愿星河 ---------- */
+/* ---------- 心愿笺 ---------- */
 
-.wishes__grid {
+.wish-note {
   display: grid;
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
-  gap: clamp(20px, 2.6vw, 34px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: clamp(20px, 2.8vw, 36px);
+  align-items: stretch;
 }
 
 .wish-form {
-  position: sticky;
-  top: calc(var(--header-h) + 22px);
-  padding: clamp(24px, 2.5vw, 34px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.6vw, 36px);
   border: 1px solid var(--line);
   border-radius: 26px;
   background: linear-gradient(155deg, rgba(24, 33, 60, 0.72) 0%, rgba(10, 15, 32, 0.62) 60%, rgba(8, 12, 25, 0.58) 100%);
@@ -1199,7 +1200,7 @@ body[data-phase="afterglow"] .live-dot {
 .wish-form textarea {
   display: block;
   width: 100%;
-  min-height: 132px;
+  min-height: 142px;
   padding: 15px 16px 36px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
@@ -1259,7 +1260,7 @@ body[data-phase="afterglow"] .live-dot {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 22px;
+  margin: 14px 0 24px;
 }
 
 .chip {
@@ -1300,6 +1301,7 @@ body[data-phase="afterglow"] .live-dot {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  margin-top: auto;
 }
 
 .wish-form__note {
@@ -1311,7 +1313,7 @@ body[data-phase="afterglow"] .live-dot {
 
 .wish-form__msg {
   min-height: 21px;
-  margin: 12px 0 -4px;
+  margin: 11px 0 -2px;
   color: var(--gold);
   font-size: 12.5px;
   line-height: 1.65;
@@ -1330,170 +1332,313 @@ body[data-phase="afterglow"] .live-dot {
   color: #ff9f92;
 }
 
-.wish-wall {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-content: start;
-}
+/* 右侧心愿笺预览：随输入实时更新，封存时盖章 */
 
-.wish-wall__noscript {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.wish-card {
+.wish-preview {
   position: relative;
-  padding: 19px 20px 15px;
-  border: 1px solid rgba(246, 215, 160, 0.13);
-  border-radius: 18px;
-  background: linear-gradient(155deg, rgba(22, 31, 56, 0.62) 0%, rgba(9, 13, 27, 0.52) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 50px -38px rgba(0, 0, 0, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform 0.45s var(--ease-out), border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: clamp(28px, 3vw, 42px) clamp(16px, 2vw, 28px) clamp(20px, 2.2vw, 28px);
+  border: 1px solid rgba(246, 215, 160, 0.1);
+  border-radius: 26px;
+  background:
+    radial-gradient(80% 68% at 82% 8%, rgba(246, 201, 120, 0.17) 0%, transparent 62%),
+    radial-gradient(72% 68% at 10% 96%, rgba(139, 228, 255, 0.11) 0%, transparent 62%),
+    linear-gradient(160deg, rgba(12, 17, 34, 0.52), rgba(6, 9, 20, 0.44));
   overflow: hidden;
 }
 
-.wish-card::after {
+.wish-preview::before {
   content: "";
   position: absolute;
-  top: -44px;
-  right: -44px;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(246, 201, 120, 0.14), transparent 70%);
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 240, 214, 0.24) 0.8px, transparent 0.8px);
+  background-size: 26px 26px;
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 76%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 76%);
   pointer-events: none;
 }
 
-.wish-card:nth-child(4n + 1) {
-  --tilt: -0.7deg;
+.wish-preview__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(76%, 330px);
+  aspect-ratio: 1 / 1;
+  border: 1px dashed rgba(246, 215, 160, 0.22);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: wishRing 80s linear infinite;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.wish-card:nth-child(4n + 2) {
-  --tilt: 0.6deg;
+.wish-preview__ring::before,
+.wish-preview__ring::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
 }
 
-.wish-card:nth-child(4n + 3) {
-  --tilt: 0.55deg;
+.wish-preview__ring::before {
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 14px 3px rgba(246, 201, 120, 0.75);
 }
 
-.wish-card:nth-child(4n + 4) {
-  --tilt: -0.5deg;
+.wish-preview__ring::after {
+  right: 9%;
+  bottom: 14%;
+  width: 4px;
+  height: 4px;
+  background: var(--cyan);
+  box-shadow: 0 0 12px 3px rgba(139, 228, 255, 0.65);
 }
 
-.wish-card:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.wish-preview__star {
+  position: absolute;
+  z-index: 0;
+  color: var(--gold-bright);
+  text-shadow: 0 0 16px rgba(246, 201, 120, 0.7);
+  animation: floatStar 5.5s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
-.wish-card:hover {
+.wish-preview__star--a {
+  top: 15%;
+  right: 11%;
+  font-size: 18px;
+}
+
+.wish-preview__star--b {
+  left: 9%;
+  bottom: 19%;
+  font-size: 12px;
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(139, 228, 255, 0.65);
+  animation-delay: -2.4s;
+}
+
+.wish-preview__card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 392px);
+  margin: 0 auto;
+  padding: 22px 24px 20px;
+  border: 1px solid rgba(246, 215, 160, 0.3);
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(38, 44, 72, 0.8) 0%, rgba(13, 17, 34, 0.86) 100%);
+  box-shadow: 0 34px 64px -34px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 40px -24px rgba(246, 201, 120, 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform: rotate(-1.5deg);
+  transition: transform 0.6s var(--ease-out), border-color 0.45s ease, box-shadow 0.45s ease;
+  overflow: hidden;
+}
+
+.wish-preview__card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 227, 173, 0.65), transparent);
+  pointer-events: none;
+}
+
+.wish-preview__card::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -50px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 201, 120, 0.18), transparent 68%);
+  pointer-events: none;
+}
+
+.wish-preview:hover .wish-preview__card {
   transform: rotate(0deg) translateY(-4px);
-  border-color: rgba(246, 201, 120, 0.36);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 54px -32px rgba(0, 0, 0, 0.95), 0 0 34px -18px rgba(246, 201, 120, 0.5);
 }
 
-.wish-card__top {
+.wish-preview__card.is-sealed {
+  border-color: rgba(246, 201, 120, 0.52);
+  box-shadow: 0 36px 68px -34px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 46px -18px rgba(246, 201, 120, 0.55);
+}
+
+.wish-preview__top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.wish-preview__no {
   color: var(--gold);
   font-family: var(--font-num);
   font-style: italic;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  line-height: 1;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.wish-card__top svg {
-  width: 13px;
-  height: 13px;
-  opacity: 0.8;
+.wish-preview__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+
+.wish-preview__status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
   flex-shrink: 0;
+  transition: background 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
 }
 
-.wish-card__text {
-  margin: 0 0 17px;
+.wish-preview__card.is-sealed .wish-preview__status {
+  color: var(--gold-bright);
+  border-color: rgba(246, 201, 120, 0.32);
+  background: rgba(246, 201, 120, 0.1);
+}
+
+.wish-preview__card.is-sealed .wish-preview__status i {
+  background: var(--gold-bright);
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(246, 201, 120, 0.9);
+}
+
+.wish-preview__body {
+  position: relative;
+  z-index: 1;
+  min-height: 7em;
+  padding: 2px 2px 0 10px;
+}
+
+.wish-preview__quote {
+  position: absolute;
+  top: -16px;
+  left: -4px;
+  color: var(--gold);
+  opacity: 0.28;
+  font-family: var(--font-num);
+  font-size: 4.2rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.wish-preview__text {
+  position: relative;
+  margin: 0;
   color: var(--ink);
-  font-size: clamp(0.98rem, 1.16vw, 1.08rem);
+  font-size: clamp(1.12rem, 1.62vw, 1.36rem);
   font-weight: 500;
-  line-height: 1.86;
-  letter-spacing: 0.02em;
+  line-height: 1.85;
+  letter-spacing: 0.03em;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
+  transition: color 0.3s ease;
 }
 
-.wish-card__foot {
+.wish-preview__card.is-empty .wish-preview__text {
+  color: rgba(173, 182, 202, 0.58);
+  font-weight: 400;
+}
+
+.wish-preview__foot {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wish-preview__date {
   color: var(--muted);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  line-height: 1.4;
-}
-
-.wish-card__who {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--ink-soft);
-}
-
-.wish-card__avatar {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(246, 215, 160, 0.25);
-  border-radius: 50%;
-  background: linear-gradient(140deg, rgba(246, 201, 120, 0.26), rgba(255, 138, 112, 0.14));
-  color: var(--gold-bright);
-  font-size: 10px;
-  flex-shrink: 0;
-}
-
-.wish-card__date {
-  white-space: nowrap;
   font-family: var(--font-num);
   font-size: 12px;
-  letter-spacing: 0.06em;
-}
-
-.wish-card--mine {
-  border-color: rgba(246, 201, 120, 0.36);
-  background: linear-gradient(155deg, rgba(44, 38, 44, 0.68) 0%, rgba(13, 16, 30, 0.6) 100%);
-}
-
-.wish-card--mine .wish-card__avatar {
-  background: linear-gradient(140deg, #ffe3ad, #f0a95e);
-  color: #1c1305;
-  font-weight: 700;
-}
-
-.wish-card__tag {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(246, 201, 120, 0.14);
-  color: var(--gold-bright);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   white-space: nowrap;
 }
 
-.wish-card.is-new {
-  animation: cardArrive 0.95s var(--ease-out) both, cardGlow 2.8s ease-out both;
+.wish-preview__seal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed rgba(246, 215, 160, 0.35);
+  border-radius: 50%;
+  color: rgba(246, 201, 120, 0.55);
+  font-family: var(--font-serif-cn);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-8deg);
+  flex-shrink: 0;
+  transition: transform 0.35s var(--ease-out), border-color 0.35s ease, background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.wish-preview__card.is-sealed .wish-preview__seal {
+  border-color: transparent;
+  background: linear-gradient(140deg, #ffe6b5, #f1ae62);
+  color: #221605;
+  box-shadow: 0 8px 22px -8px rgba(246, 178, 94, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: rotate(8deg) scale(1.04);
+  animation: sealStamp 0.75s var(--ease-out);
+}
+
+.wish-preview__hint {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.wish-preview__hint svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gold);
+  opacity: 0.8;
+  flex-shrink: 0;
 }
 
 /* ---------- 零点仪式 ---------- */
@@ -2117,14 +2262,15 @@ body[data-phase="afterglow"] .live-dot {
   84% { transform: translateX(2px); }
 }
 
-@keyframes cardArrive {
-  from { opacity: 0; transform: translateY(18px) scale(0.96) rotate(-1.6deg); filter: blur(6px); }
-  to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--tilt, 0deg)); filter: blur(0); }
+@keyframes wishRing {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-@keyframes cardGlow {
-  0% { box-shadow: 0 0 0 0 rgba(246, 201, 120, 0.55), 0 0 44px 6px rgba(246, 201, 120, 0.38); }
-  100% { box-shadow: 0 0 0 0 rgba(246, 201, 120, 0), 0 0 0 0 rgba(246, 201, 120, 0); }
+@keyframes sealStamp {
+  0% { transform: scale(1.8) rotate(-24deg); opacity: 0; }
+  55% { transform: scale(0.9) rotate(12deg); opacity: 1; }
+  100% { transform: rotate(8deg) scale(1.04); opacity: 1; }
 }
 
 @keyframes eggFlash {
@@ -2203,13 +2349,18 @@ body[data-phase="afterglow"] .live-dot {
     padding-top: 14px;
   }
 
-  .wishes__grid {
+  .wish-note {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
-  .wish-form {
-    position: relative;
-    top: auto;
+  .wish-preview {
+    min-height: 340px;
+    padding: 28px 16px 22px;
+  }
+
+  .wish-preview__ring {
+    width: min(62%, 280px);
   }
 
   .timeline {
@@ -2388,22 +2539,55 @@ body[data-phase="afterglow"] .live-dot {
     flex-wrap: wrap;
   }
 
-  .wish-wall {
-    gap: 13px;
+  .wish-preview {
+    min-height: 318px;
+    padding: 26px 14px 20px;
+    border-radius: 22px;
   }
 
-  .wish-card {
-    padding: 16px 16px 13px;
-    border-radius: 16px;
+  .wish-preview__ring {
+    width: min(64%, 250px);
   }
 
-  .wish-card__text {
-    font-size: 15px;
+  .wish-preview__card {
+    padding: 19px 18px 17px;
+    border-radius: 18px;
+    transform: rotate(-1.2deg);
+  }
+
+  .wish-preview__top {
+    margin-bottom: 16px;
+  }
+
+  .wish-preview__no {
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .wish-preview__body {
+    min-height: 5.6em;
+    padding-left: 8px;
+  }
+
+  .wish-preview__text {
+    font-size: 18px;
     line-height: 1.8;
   }
 
-  .wish-card__date {
-    font-size: 11px;
+  .wish-preview__foot {
+    margin-top: 14px;
+    padding-top: 13px;
+  }
+
+  .wish-preview__seal {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .wish-preview__hint {
+    margin-top: 16px;
+    font-size: 11.5px;
   }
 
   .footer__row {
@@ -2459,18 +2643,6 @@ body[data-phase="afterglow"] .live-dot {
 @media (max-width: 560px) {
   .brand__text small {
     display: none;
-  }
-
-  .wish-wall {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .wish-card:last-child:nth-child(odd) {
-    grid-column: auto;
-  }
-
-  .wish-card:nth-child(n) {
-    --tilt: 0deg;
   }
 
   .hero__actions {
@@ -2532,6 +2704,27 @@ body[data-phase="afterglow"] .live-dot {
 
   .hero__actions .btn {
     padding: 0 13px;
+  }
+
+  .wish-preview__top {
+    gap: 8px;
+  }
+
+  .wish-preview__no {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .wish-preview__status {
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .wish-preview__date {
+    font-size: 11px;
+    letter-spacing: 0.08em;
   }
 
   .egg__secret {
@@ -2648,7 +2841,9 @@ body[data-phase="afterglow"] .live-dot {
   .orb-sun,
   .orb-sky-stars circle,
   .orb__star,
-  .scroll-link i::after {
+  .scroll-link i::after,
+  .wish-preview__ring,
+  .wish-preview__star {
     animation: none !important;
   }
 
@@ -2658,7 +2853,7 @@ body[data-phase="afterglow"] .live-dot {
 
   .cd-num.is-flip,
   .wish-form textarea.is-shake,
-  .wish-card.is-new {
+  .wish-preview__card.is-sealed .wish-preview__seal {
     animation: none !important;
   }
 
