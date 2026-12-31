@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2027 跨年 · 今夜，我们一起倒数</title>
+  <meta name="description" content="2027 跨年特别页：和 2026 好好告别，把心愿挂进星空。零点整，烟花、星光与祝福自动亮起，还有一枚只属于守夜人的隐藏签。">
+  <meta name="theme-color" content="#060912">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b17'/%3E%3Cpath d='M32 9c1.5 14.5 8.5 21.5 23 23-14.5 1.5-21.5 8.5-23 23-1.5-14.5-8.5-21.5-23-23 14.5-1.5 21.5-8.5 23-23Z' fill='%23f6c978'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-phase="upcoming">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <noscript>
+    <p class="noscript-banner">实时倒计时与零点彩蛋需要启用 JavaScript；请启用后刷新页面。</p>
+  </noscript>
+
+  <!-- 环境层：极光、星野与胶片颗粒 -->
+  <div class="aurora" aria-hidden="true">
+    <i class="aurora__a"></i>
+    <i class="aurora__b"></i>
+    <i class="aurora__c"></i>
+  </div>
+  <canvas id="starfield" class="starfield" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="守夜人 · 2027 跨年特别页，回到顶部">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 1.8c.55 6.4 4.2 10.05 10.2 10.2-6 .55-9.65 4.2-10.2 10.2C11.45 16.05 7.8 12.4 1.8 12 7.8 11.85 11.45 8.2 12 1.8Z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand__text">
+        <strong>守夜人</strong>
+        <small>MIDNIGHT · 2027</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="页面导航">
+      <a href="#countdown">倒计时</a>
+      <a href="#wishes">心愿星河</a>
+      <a href="#ritual">零点仪式</a>
+    </nav>
+
+    <button class="header-cta" type="button" data-preview aria-label="彩排零点烟花">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.45 5.4 3.35 8.3 9.5 9.5-6.15 1.2-9.05 4.1-9.5 9.5C11.55 16.1 8.65 13.2 2.5 12 8.65 10.8 11.55 7.9 12 2.5Z" fill="currentColor"/></svg>
+      <span id="headerPreviewText">彩排零点</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <!-- 首屏：跨年标题 + 倒计时 + 星轨主视觉 -->
+    <section class="hero" id="top">
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <p class="hero__meta">
+            <i class="live-dot" aria-hidden="true"></i>
+            <span id="metaText">2026.12.31 跨年夜</span>
+            <span class="hero__meta-sep" aria-hidden="true"></span>
+            <span id="tzLabel">本地时间 UTC+8</span>
+          </p>
+
+          <h1 class="hero__title">
+            <span class="hero__line hero__line--first">再见，<span class="hero__yr hero__yr--2026">2026</span></span>
+            <span class="hero__line hero__line--accent"><span id="titleGreeting">你好，</span><em class="hero__yr hero__yr--2027">2027</em><span class="hero__comet" aria-hidden="true"></span></span>
+          </h1>
+
+          <p class="hero__lede" id="heroLede">旧年的最后一页，正被夜色轻轻翻过。<br class="br-desktop">把没说完的话写进心愿，然后一起等零点。</p>
+
+          <div class="countdown-block" id="countdown">
+            <p class="countdown-block__cap" id="countdownCap">距离 2027 年 1 月 1 日，还有</p>
+            <div class="countdown" role="timer" aria-live="off" aria-label="距离 2027 年元旦的倒计时">
+              <div class="cd-unit">
+                <span class="cd-num" id="cdDays">00</span>
+                <span class="cd-label">天</span>
+              </div>
+              <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cdHours">00</span>
+                <span class="cd-label">时</span>
+              </div>
+              <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cdMinutes">00</span>
+                <span class="cd-label">分</span>
+              </div>
+              <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cdSeconds">00</span>
+                <span class="cd-label">秒</span>
+              </div>
+            </div>
+            <div class="countdown-block__sub">
+              <span id="cdSub">零点整，烟花会自动亮起</span>
+              <span class="countdown-block__elapsed" id="elapsedWrap" hidden>新年的第 <b id="elapsedSec">0</b> 秒</span>
+            </div>
+          </div>
+
+          <div class="hero__actions">
+            <a class="btn btn--gold" href="#wishes">
+              <span>写下新年心愿</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn btn--ghost" id="previewBtn" type="button" data-preview>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.45 5.4 3.35 8.3 9.5 9.5-6.15 1.2-9.05 4.1-9.5 9.5C11.55 16.1 8.65 13.2 2.5 12 8.65 10.8 11.55 7.9 12 2.5Z" fill="currentColor"/></svg>
+              <span id="previewBtnText">彩排零点烟花</span>
+            </button>
+          </div>
+          <p class="hero__hint" id="heroHint">按 <span class="key">Esc</span> 可随时跳过彩排；不会改变真实倒计时</p>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+          <div class="orb" id="heroOrb">
+            <div class="orb__halo"></div>
+            <svg class="orb__rings" viewBox="0 0 520 520" focusable="false">
+              <defs>
+                <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f8e4ba" stop-opacity=".95"/>
+                  <stop offset=".5" stop-color="#f0b45f" stop-opacity=".25"/>
+                  <stop offset="1" stop-color="#f8e4ba" stop-opacity=".85"/>
+                </linearGradient>
+                <radialGradient id="discGrad" cx="50%" cy="30%" r="78%">
+                  <stop offset="0" stop-color="#263154"/>
+                  <stop offset=".55" stop-color="#111830"/>
+                  <stop offset="1" stop-color="#070b17"/>
+                </radialGradient>
+                <radialGradient id="sunGrad" cx="50%" cy="100%" r="78%">
+                  <stop offset="0" stop-color="#ffd58a" stop-opacity=".95"/>
+                  <stop offset=".42" stop-color="#ff9f6e" stop-opacity=".36"/>
+                  <stop offset="1" stop-color="#ff9f6e" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="horizonGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#ffd58a" stop-opacity="0"/>
+                  <stop offset=".5" stop-color="#ffe6b8" stop-opacity="1"/>
+                  <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="discClip"><circle cx="260" cy="260" r="204"/></clipPath>
+              </defs>
+
+              <circle cx="260" cy="260" r="252" class="svg-ring svg-ring--faint"/>
+              <g id="orbTicks" class="svg-ticks"></g>
+              <circle cx="260" cy="260" r="234" class="svg-ring svg-ring--main"/>
+
+              <circle cx="260" cy="260" r="204" fill="url(#discGrad)" class="svg-disc"/>
+              <g clip-path="url(#discClip)">
+                <circle cx="260" cy="336" r="228" fill="url(#sunGrad)" class="orb-sun"/>
+                <g fill="none" stroke="url(#horizonGrad)" stroke-width="1">
+                  <path d="M40 354H480" opacity=".85"/>
+                  <path d="M72 374H448" opacity=".42"/>
+                  <path d="M112 394H408" opacity=".2"/>
+                </g>
+                <g class="orb-sky-stars">
+                  <circle cx="128" cy="146" r="1.6" opacity=".8"/>
+                  <circle cx="170" cy="98" r="1.1" opacity=".55"/>
+                  <circle cx="366" cy="122" r="1.4" opacity=".65"/>
+                  <circle cx="404" cy="184" r="1" opacity=".5"/>
+                  <circle cx="104" cy="232" r="1.2" opacity=".45"/>
+                  <circle cx="316" cy="86" r="1" opacity=".5"/>
+                  <circle cx="232" cy="126" r="1.1" opacity=".4"/>
+                </g>
+              </g>
+              <circle cx="260" cy="260" r="204" fill="none" stroke="url(#goldLine)" stroke-width="1.2"/>
+
+              <ellipse cx="260" cy="260" rx="252" ry="88" fill="none" stroke="url(#goldLine)" stroke-width="1" opacity=".65" transform="rotate(-24 260 260)"/>
+              <ellipse cx="260" cy="260" rx="252" ry="66" fill="none" stroke="rgba(139,228,255,.38)" stroke-width="1" stroke-dasharray="2 9" transform="rotate(32 260 260)"/>
+            </svg>
+
+            <div class="orb__spin orb__spin--a"></div>
+            <div class="orb__spin orb__spin--b"></div>
+
+            <div class="orb__core">
+              <span class="orb__no">N°</span>
+              <span class="orb__year">2027</span>
+              <span class="orb__en">A NEW CHAPTER</span>
+              <span class="orb__cn">万象更新 · 向光而行</span>
+            </div>
+
+            <span class="orb__star orb__star--a">✦</span>
+            <span class="orb__star orb__star--b">✦</span>
+            <span class="orb__star orb__star--c">✧</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <div class="year-progress" aria-label="2026 年时间进度">
+          <div class="year-progress__row"><span>2026 已走过</span><b id="yearPercent">99.93%</b></div>
+          <div class="year-progress__track"><i id="yearBar"></i></div>
+        </div>
+        <a class="scroll-link" href="#wishes">
+          <span>向下，把心愿留在今晚</span>
+          <i aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- 心愿星河：输入一句祝福，挂上心愿墙 -->
+    <section class="section wishes" id="wishes">
+      <div class="section__head">
+        <span class="section__index">01</span>
+        <div>
+          <p class="section__eyebrow">WISH GALAXY</p>
+          <h2 class="section__title">把心愿，写进今晚的星光里</h2>
+        </div>
+        <p class="section__desc">每一条心愿都会挂进这片夜空。零点到来时，你最新写下的那一句，会被烟花与星光一起朗读。</p>
+      </div>
+
+      <div class="wishes__grid">
+        <form class="wish-form" id="wishForm" novalidate>
+          <label class="wish-form__label" for="wishInput">
+            <span>写给 2027 的一句话</span>
+            <span class="wish-form__max">最多 42 字</span>
+          </label>
+          <div class="wish-form__field">
+            <textarea id="wishInput" name="wish" rows="3" maxlength="84" data-max-chars="42" placeholder="例如：愿新的一年，勇敢且自由。" autocomplete="off" spellcheck="false"></textarea>
+            <span class="wish-form__count"><b id="wishCount">0</b>/42</span>
+          </div>
+
+          <div class="chips" aria-label="心愿灵感">
+            <button class="chip" type="button" data-wish="平安喜乐，万事胜意。">平安喜乐</button>
+            <button class="chip" type="button" data-wish="上岸成功，得偿所愿。">上岸成功</button>
+            <button class="chip" type="button" data-wish="勇敢一点，自由一点。">勇敢自由</button>
+            <button class="chip" type="button" data-wish="家人闲坐，灯火可亲。">灯火可亲</button>
+          </div>
+
+          <div class="wish-form__bottom">
+            <span class="wish-form__note">不必署名，星光会记得。</span>
+            <button class="btn btn--gold btn--sm" type="submit">
+              <span>挂上心愿</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.45 5.4 3.35 8.3 9.5 9.5-6.15 1.2-9.05 4.1-9.5 9.5C11.55 16.1 8.65 13.2 2.5 12 8.65 10.8 11.55 7.9 12 2.5Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <p class="wish-form__msg" id="wishMsg" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="wish-wall" id="wishWall" aria-label="心愿墙">
+          <noscript>
+            <p class="wish-wall__noscript">心愿墙需要启用 JavaScript 才能展示。愿你 2027 平安喜乐，万事胜意。</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- 零点仪式说明 -->
+    <section class="section ritual" id="ritual">
+      <div class="section__head">
+        <span class="section__index">02</span>
+        <div>
+          <p class="section__eyebrow">MIDNIGHT RITUAL</p>
+          <h2 class="section__title">今夜的约定，从零点开始</h2>
+        </div>
+        <p class="section__desc">一次无需操作、会自动发生的小小仪式。你只管许愿和抬头，剩下的交给时间。</p>
+      </div>
+
+      <ol class="timeline">
+        <li>
+          <span class="timeline__time">现在 · BEFORE MIDNIGHT</span>
+          <h3>把心愿挂上夜空</h3>
+          <p>写下想对 2027 说的话。它会留在心愿墙上，也会成为零点彩蛋的一部分。</p>
+        </li>
+        <li>
+          <span class="timeline__time">00:00:00 · THE MOMENT</span>
+          <h3>烟花如约亮起</h3>
+          <p>倒计时归零的瞬间自动触发，无需点击。星火、彩带与三段祝福依次出现，持续约 12 秒。</p>
+        </li>
+        <li>
+          <span class="timeline__time">00:00:10 · THE SECRET</span>
+          <h3>收下一枚隐藏签</h3>
+          <p>烟花散去前，会浮现一句只在零点出现的上上签。随后画面平滑退场，页面安静进入 2027。</p>
+        </li>
+      </ol>
+
+      <p class="ritual__note">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v6M12 7.4v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>倒计时以你的设备时区为准（<span id="tzLabel2">UTC+8</span>），页面从后台切回时会自动校准。彩排与回看不会改变真实倒计时；仪式进行中可按 <span class="key">Esc</span> 或点击「跳过仪式」提前结束。</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer__mega" aria-hidden="true">2027</div>
+    <div class="footer__row">
+      <p class="footer__motto">愿新年，胜旧年。<b>2027，请多指教。</b></p>
+      <p>守夜人 · 2027 跨年特别页</p>
+    </div>
+  </footer>
+
+  <!-- 零点彩蛋层 -->
+  <div class="egg" id="egg" role="dialog" aria-modal="true" aria-labelledby="eggTitle" aria-describedby="eggDesc" aria-hidden="true" hidden>
+    <div class="egg__vignette" aria-hidden="true"></div>
+    <canvas class="egg__canvas" id="fxCanvas" aria-hidden="true"></canvas>
+    <div class="egg__confetti" id="eggConfetti" aria-hidden="true"></div>
+    <div class="egg__flash" aria-hidden="true"></div>
+
+    <div class="egg__content">
+      <p class="egg__kicker">2027 · HAPPY NEW YEAR</p>
+      <div class="egg__year" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></div>
+
+      <div class="egg__messages">
+        <div class="egg__msg" data-msg="1">
+          <p class="egg__msg-label">零点已到 · 新岁序开</p>
+          <h2 class="egg__title" id="eggTitle">新年快乐，2027</h2>
+          <p class="egg__sub" id="eggDesc">旧岁千般皆如意，新年万事定称心。</p>
+        </div>
+
+        <div class="egg__msg" data-msg="2">
+          <p class="egg__msg-label">你的心愿，正被星光朗读</p>
+          <p class="egg__quote" id="eggWish">愿你所念皆如愿，所行皆坦途。</p>
+          <p class="egg__sub">— 写给 2027 的你</p>
+        </div>
+
+        <div class="egg__msg" data-msg="3">
+          <p class="egg__msg-label">隐藏签 · 第 2027 号</p>
+          <p class="egg__secret">去成为风，<br>而不是等风的人。</p>
+          <p class="egg__sub">仅在今夜零点出现 · 请收好这枚上上签</p>
+        </div>
+      </div>
+
+      <div class="egg__foot">
+        <div class="egg__progress">
+          <span class="egg__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="eggStep">01 / 03</span>
+        </div>
+        <button class="egg__skip" id="eggSkip" type="button" aria-label="跳过零点仪式">
+          <span>跳过仪式</span>
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+    </div>
+
+    <p class="sr-only" id="eggLive" aria-live="assertive"></p>
+  </div>
+
+  <p class="sr-only" id="srStatus" aria-live="polite"></p>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
